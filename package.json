@@ -1,0 +1,14 @@
+{
+  "name": "inventario-express",
+  "version": "1.0.0",
+  "description": "API y vista básica para el caso de estudio Inventario Express",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "build": "node -c src/app.js && echo Build completado correctamente",
+    "test": "node --test tests/app.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1"
+  }
+}
