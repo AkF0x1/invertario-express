@@ -1,0 +1,38 @@
+name: CI/CD Inventario Express to AWS EC2
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Obtener código del repositorio
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 3. Instalar dependencias
+        run: npm install
+
+      - name: 4. Ejecutar pruebas automatizadas (Jest)
+        run: npm test
+
+      - name: 5. Desplegar en AWS EC2 por SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd ~/invertario-express
+            git pull origin main
+            docker build -t inventario-express:latest .
+            docker rm -f inventario-express-test || true
+            docker run -d --name inventario-express-test -p 80:3000 --restart unless-stopped inventario-express:latest
+            docker image prune -f
